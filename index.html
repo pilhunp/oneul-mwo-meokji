@@ -118,7 +118,7 @@ function stat(t){const e=document.querySelector('#sst');if(e)e.textContent=t}
 function push(){if(!ready||!SY||!SY.url)return;dirty=true;clearTimeout(pt);pt=setTimeout(doPush,900)}
 async function doPush(){
   if(busy){push();return}busy=true;
-  try{for(const k of FK){const v=JSON.stringify(S[k]);if(last[k]!==v){await fetch(SY.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:k,value:v})});last[k]=v}}dirty=false;stat('연결됨 · 저장했어요')}
+  try{for(const k of FK){const v=JSON.stringify(S[k]);if(last[k]!==v){await fetch(SY.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:k,value:v})});last[k]=v}}dirty=false;stat('연결됨 · 저장했어요')}
   catch(e){stat('연결 실패 · 이 기기에는 저장돼요')}
   busy=false;
 }
