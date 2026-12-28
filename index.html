@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘 뭐 먹지</title>
+<meta name="claude:search" content="한 달 식단 계획 앱. 오늘부터 30일치 아침, 점심, 저녁을 짜고 지난 식단은 자동으로 기록에 쌓인다. 기본, 추천, 내 레시피 저장함에서 골라 넣을 수 있고 월, 주, 일 단위로 채우기와 비우기를 할 수 있다. 데이터는 각자 기기에 저장된다. 밀플래너, 식단표와 비슷하다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f1f5ee;--card:#fff;--ink:#1d2b24;--mute:#6b7a72;--line:#dbe4d9;--acc:#2d6a4f;--on:#fff;--soft:#e3eee5;--today:#f4c542;--b:#e9a23b;--l:#4f9d69;--d:#5b7fc7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c18;--card:#1d2822;--ink:#e8efe9;--mute:#9bb0a4;--line:#2c3a33;--acc:#6fcf97;--on:#10231a;--soft:#25352d;--today:#d9a91f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141c18;--card:#1d2822;--ink:#e8efe9;--mute:#9bb0a4;--line:#2c3a33;--acc:#6fcf97;--on:#10231a;--soft:#25352d;--today:#d9a91f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:22px;margin:0;font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:500}
+.tabs button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:700}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px}
+.seg button.on{background:var(--acc);color:var(--on);font-weight:700}
+.grow{flex:1}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:38px;height:38px;padding:0 8px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ib small{font-size:12px;color:var(--mute)}
+.ib:hover{background:var(--soft)}
+.pri{background:var(--acc);color:var(--on);border:0;border-radius:10px;padding:9px 16px;font-weight:700}
+.ttl{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+.cell{aspect-ratio:1/1.05;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px}
+.cell.td{border:2px solid var(--today)}
+.cell.blank{visibility:hidden}
+.cell b{font-weight:500}
+.pips{display:flex;gap:3px}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.pip.b.f{background:var(--b)}.pip.l.f{background:var(--l)}.pip.d.f{background:var(--d)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.day.td{border-color:var(--today);border-width:2px}
+.dh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.dh .lab{border:0;background:none;padding:2px 0;font-weight:700;font-size:15px;text-align:left}
+.badge{font-size:11px;background:var(--today);color:#222;border-radius:6px;padding:0 6px}
+.slot{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.b{background:var(--b)}.dot.l{background:var(--l)}.dot.d{background:var(--d)}
+.sl{width:34px;color:var(--mute);font-size:13px;flex:none}
+.nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.empty{color:var(--mute)}
+.ic{display:flex;gap:2px;flex:none}
+.ic button,.dh button.ic1{border:0;background:none;font-size:17px;padding:4px 6px;border-radius:8px}
+.ic button:hover,.dh button.ic1:hover{background:var(--soft)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;white-space:nowrap;font-size:13px}
+.chip.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+input[type=search],input[type=text],textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
+textarea{resize:vertical;min-height:70px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rc .top{display:flex;align-items:center;gap:6px}
+.rc .top b{flex:1}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute)}
+.tag.m{border-color:var(--acc);color:var(--acc)}
+.mu{color:var(--mute);font-size:13px;margin-top:2px}
+.pk{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.pk:hover{background:var(--soft)}
+.mh{font-weight:700;margin:16px 0 6px}
+.note{color:var(--mute);text-align:center;padding:28px 8px}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#m.on{display:flex}
+#mc{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){#m{align-items:center}#mc{border-radius:18px}}
+.mt{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:700;font-size:17px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.ck{display:flex;gap:14px}
+.ck label{display:flex;align-items:center;gap:4px;color:var(--ink);font-size:14px}
+#t{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;max-width:92%}
+#t.on{display:flex}
+#t button{border:0;background:none;color:var(--today);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>오늘 뭐 먹지</h1><div class="sub" id="today"></div></div><button class="ib" data-a="arch" title="지금 식단을 지난 식단에 저장" aria-label="지금 식단을 지난 식단에 저장">🗃️</button></header>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+</div>
+<div id="m"><div id="mc"></div></div>
+<div id="t"></div>
+<script>
+const WD=['일','월','화','수','목','금','토'],MN={b:'아침',l:'점심',d:'저녁'},K='omm-v1';
+const BASE=[
+['b1','김치찌개','김치, 돼지고기, 두부, 대파','ld','기본'],['b2','된장찌개','된장, 애호박, 두부, 감자, 양파','bld','기본'],
+['b3','제육볶음','돼지고기, 고추장, 양파, 대파','ld','기본'],['b4','불고기','소고기, 양파, 간장, 배즙','ld','기본'],
+['b5','비빔밥','밥, 나물, 계란, 고추장','l','기본'],['b6','계란말이','계란, 대파, 당근','b','기본'],
+['b7','닭볶음탕','닭, 감자, 당근, 고추장','d','기본'],['b8','미역국','미역, 소고기, 국간장','bd','기본'],
+['b9','잡채','당면, 시금치, 당근, 버섯','ld','기본'],['b10','순두부찌개','순두부, 애호박, 계란, 고춧가루','bld','기본'],
+['b11','오므라이스','밥, 계란, 양파, 햄','l','기본'],['b12','콩나물국밥','콩나물, 밥, 계란, 새우젓','b','기본'],
+['r1','연어 포케볼','연어, 현미밥, 아보카도, 오이','l','추천'],['r2','두부 스테이크','두부, 버섯, 간장 소스','ld','추천'],
+['r3','고구마 그릭요거트볼','고구마, 그릭요거트, 견과류','b','추천'],['r4','닭가슴살 샐러드','닭가슴살, 채소, 방울토마토','ld','추천'],
+['r5','토마토 달걀볶음','토마토, 계란, 대파','bl','추천'],['r6','현미 참치마요 덮밥','현미밥, 참치, 마요네즈, 김','l','추천'],
+['r7','소고기 무국','소고기, 무, 대파','bd','추천'],['r8','버섯 들깨탕','버섯, 들깨가루, 들기름','d','추천']
+].map(a=>({id:a[0],n:a[1],i:a[2],m:a[3],t:a[4],memo:''}));
+
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{plan:{},arc:{},mine:[],saved:[]};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const T=()=>ymd(new Date());
+const lab=s=>{const d=pd(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'};
+const cl=s=>{const t=T(),e=add(t,29);return s<t?t:s>e?e:s};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+
+let tab='plan',view='month',cur=T(),rf='all',q='',P=null,undo=null,tt;
+
+function roll(){const t=T();for(const d in S.plan){if(d<t){const v=S.plan[d];if(v.b||v.l||v.d)S.arc[d]=v;delete S.plan[d]}}save()}
+const g=(d,s)=>(S.plan[d]||{})[s];
+function st(d,s,v){S.plan[d]=S.plan[d]||{};if(v)S.plan[d][s]=v;else delete S.plan[d][s];if(!Object.keys(S.plan[d]).length)delete S.plan[d]}
+const all=()=>[...S.mine.map(r=>({...r,t:'내 레시피'})),...BASE];
+const isFav=r=>S.saved.includes(r.id)||r.t==='내 레시피';
+function rand(s,used){
+  const pool=all().filter(r=>r.m.includes(s));if(!pool.length)return null;
+  const fresh=pool.filter(r=>!used.has(r.n));const base=fresh.length?fresh:pool;
+  const fav=base.filter(isFav);const src=fav.length&&Math.random()<.7?fav:base;
+  return src[Math.floor(Math.random()*src.length)];
+}
+function fill(dates){
+  const used=new Set();
+  dates.forEach(d=>{'bld'.split('').forEach(s=>{if(!g(d,s)){const r=rand(s,used);if(r){st(d,s,{n:r.n,r:r.id});used.add(r.n)}}});if(used.size>8)used.clear()});
+}
+function scope(){
+  if(view==='month')return Array.from({length:30},(_,i)=>add(T(),i));
+  if(view==='day')return [cur];
+  const e=add(T(),29),o=[];for(let i=0;i<7;i++){const d=add(cur,i);if(d<=e)o.push(d)}return o;
+}
+function snap(msg){undo=JSON.stringify(S);toast(msg,true)}
+function toast(msg,u){const e=$('#t');e.innerHTML='<span>'+esc(msg)+'</span>'+(u?'<button data-a="undo">되돌리기</button>':'');e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',6000)}
+
+function slotRow(d,s){
+  const v=g(d,s),a=`data-d="${d}" data-s="${s}"`;
+  return `<div class="slot"><span class="dot ${s}"></span><span class="sl">${MN[s]}</span><span class="nm${v?'':' empty'}">${v?esc(v.n):'비어 있음'}</span><span class="ic"><button data-a="pick" ${a} title="고르기·수정" aria-label="${MN[s]} 수정">✏️</button><button data-a="swap" ${a} title="다른 메뉴로 바꾸기" aria-label="${MN[s]} 바꾸기">🔄</button>${v?`<button data-a="clr" ${a} title="비우기" aria-label="${MN[s]} 비우기">🗑</button>`:''}</span></div>`;
+}
+function dayCard(d){
+  const td=d===T();
+  return `<section class="day${td?' td':''}"><div class="dh"><button class="lab" data-a="go" data-d="${d}">${lab(d)}</button>${td?'<span class="badge">오늘</span>':''}<span class="grow"></span><button class="ic1" data-a="dfill" data-d="${d}" title="이 날 빈칸 채우기" aria-label="이 날 빈칸 채우기">🎲</button><button class="ic1" data-a="dclr" data-d="${d}" title="이 날 비우기" aria-label="이 날 비우기">🧹</button></div>${'bld'.split('').map(s=>slotRow(d,s)).join('')}</section>`;
+}
+function monthGrid(){
+  const ds=scope(),off=pd(ds[0]).getDay();
+  let h=WD.map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="cell blank"></div>'.repeat(off);
+  ds.forEach(d=>{const x=pd(d),p=S.plan[d]||{};
+    h+=`<button class="cell${d===T()?' td':''}" data-a="go" data-d="${d}" aria-label="${lab(d)}"><b>${x.getDate()===1||d===ds[0]?(x.getMonth()+1)+'/'+x.getDate():x.getDate()}</b><span class="pips">${'bld'.split('').map(s=>`<i class="pip ${s}${p[s]?' f':''}"></i>`).join('')}</span></button>`});
+  return `<div class="grid">${h}</div>`;
+}
+function renderPlan(){
+  const ds=scope(),title=view==='month'?'앞으로 30일':view==='week'?lab(ds[0])+' – '+lab(ds[ds.length-1]):lab(cur);
+  let h=`<div class="bar"><div class="seg">${[['month','월'],['week','주'],['day','일']].map(x=>`<button class="${view===x[0]?'on':''}" data-a="view" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><span class="grow"></span><button class="ib" data-a="sfill" title="비어 있는 칸 자동으로 채우기" aria-label="자동 채우기">🎲<small>채우기</small></button><button class="ib" data-a="sclr" title="비우기" aria-label="비우기">🧹<small>비우기</small></button></div>`;
+  h+=`<div class="bar">`+(view!=='month'?`<button class="ib" data-a="nav" data-n="-1" aria-label="이전">◀</button>`:'')+`<span class="ttl">${title}</span>`+(view!=='month'?`<button class="ib" data-a="nav" data-n="1" aria-label="다음">▶</button>`:'')+`</div>`;
+  h+=view==='month'?monthGrid():ds.map(dayCard).join('');
+  $('#main').innerHTML=h;
+}
+function recList(){
+  const ql=q.trim().toLowerCase();
+  return all().filter(r=>(rf==='all'||(rf==='mine'&&r.t==='내 레시피')||(rf==='saved'&&S.saved.includes(r.id))||(rf==='base'&&r.t==='기본')||(rf==='rec'&&r.t==='추천'))&&(!ql||(r.n+r.i).toLowerCase().includes(ql)));
+}
+const CH=[['all','전체'],['mine','내 레시피'],['saved','저장함'],['base','기본'],['rec','추천']];
+const chips=()=>`<div class="chips">${CH.map(c=>`<button class="chip${rf===c[0]?' on':''}" data-a="rf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`;
+function recCards(){
+  const l=recList();if(!l.length)return `<div class="note">${rf==='saved'?'하트를 눌러 마음에 드는 레시피를 저장해 보세요.':rf==='mine'?'아직 만든 레시피가 없어요. 위의 버튼으로 추가해 보세요.':'맞는 레시피가 없어요.'}</div>`;
+  return l.map(r=>{const mine=r.t==='내 레시피',sv=S.saved.includes(r.id);
+    return `<div class="rc"><div class="top"><b>${esc(r.n)}</b><span class="tag${mine?' m':''}">${r.t}</span><button class="ic1 ib" style="height:32px;min-width:32px" data-a="heart" data-id="${r.id}" aria-label="저장함에 ${sv?'빼기':'담기'}" title="저장함">${sv?'❤️':'🤍'}</button>${mine?`<button class="ib" style="height:32px;min-width:32px" data-a="redit" data-id="${r.id}" aria-label="수정" title="수정">✏️</button><button class="ib" style="height:32px;min-width:32px" data-a="rdel" data-id="${r.id}" aria-label="삭제" title="삭제">🗑</button>`:`<button class="ib" style="height:32px;min-width:32px" data-a="rcopy" data-id="${r.id}" aria-label="내 레시피로 복사" title="내 레시피로 복사해서 고치기">📋</button>`}</div><div class="mu">${[...r.m].map(c=>MN[c]).join('·')} · ${esc(r.i)}</div>${r.memo?`<div class="mu">${esc(r.memo)}</div>`:''}</div>`}).join('');
+}
+function renderRec(){
+  $('#main').innerHTML=`<div class="bar"><input type="search" id="q" placeholder="레시피나 재료 검색" value="${esc(q)}" class="grow"><button class="pri" data-a="radd">+ 내 레시피</button></div>${chips()}<div id="rl">${recCards()}</div>`;
+}
+function renderHist(){
+  const ds=Object.keys(S.arc).sort().reverse();
+  if(!ds.length){$('#main').innerHTML='<div class="note">지난 식단이 여기에 쌓여요.<br>날짜가 지나면 자동으로 옮겨집니다.</div>';return}
+  let h='',m='';
+  ds.forEach(d=>{const mm=d.slice(0,7);if(mm!==m){m=mm;h+=`<div class="mh">${+d.slice(0,4)}년 ${+d.slice(5,7)}월</div>`}
+    const v=S.arc[d];
+    h+=`<section class="day"><div class="dh"><b>${lab(d)}</b><span class="grow"></span><button class="ic1" data-a="hdel" data-d="${d}" aria-label="기록 삭제" title="기록 삭제">🗑</button></div>${'bld'.split('').map(s=>`<div class="slot"><span class="dot ${s}"></span><span class="sl">${MN[s]}</span><span class="nm${v[s]?'':' empty'}">${v[s]?esc(v[s].n):'—'}</span></div>`).join('')}</section>`});
+  $('#main').innerHTML=h;
+}
+function render(){
+  roll();cur=view==='month'?cur:cl(cur);
+  $('#today').textContent='오늘은 '+lab(T());
+  $('#tabs').innerHTML=[['plan','식단'],['rec','레시피'],['hist','지난 식단']].map(x=>`<button class="${tab===x[0]?'on':''}" data-a="tab" data-v="${x[0]}">${x[1]}</button>`).join('');
+  (tab==='plan'?renderPlan:tab==='rec'?renderRec:renderHist)();
+}
+function openM(title,body){$('#mc').innerHTML=`<div class="mt"><span>${title}</span><button class="ib" data-a="close" aria-label="닫기">✕</button></div>${body}`;$('#m').className='on'}
+function closeM(){$('#m').className='';P=null}
+function pickList(){
+  const ql=q.trim().toLowerCase(),s=P.s;
+  const l=recList().sort((a,b)=>(b.m.includes(s)-a.m.includes(s))||(isFav(b)-isFav(a)));
+  return l.map(r=>`<button class="pk" data-a="use" data-id="${r.id}"><b>${esc(r.n)}</b> <span class="tag${r.t==='내 레시피'?' m':''}">${r.t}</span><div class="mu">${esc(r.i)}</div></button>`).join('')||'<div class="note">맞는 레시피가 없어요.</div>';
+}
+function openPick(d,s){
+  P={d,s};q='';rf='all';
+  openM(lab(d)+' '+MN[s],`<input type="search" id="pq" placeholder="레시피 검색"><div style="height:8px"></div>${chips()}<div class="f"><label for="free">직접 입력</label><div class="bar"><input type="text" id="free" class="grow" placeholder="예: 외식, 도시락"><button class="pri" data-a="usefree">넣기</button></div></div><div id="pl">${pickList()}</div>`);
+}
+function openEdit(r){
+  const m=r&&r.m||'bld';
+  openM(r&&r.id?'레시피 수정':'내 레시피 추가',`<div class="f"><label for="en">이름</label><input type="text" id="en" value="${esc(r&&r.n)}"></div><div class="f"><label for="ei">재료</label><textarea id="ei">${esc(r&&r.i)}</textarea></div><div class="f"><label for="em">메모</label><textarea id="em">${esc(r&&r.memo)}</textarea></div><div class="f"><label>어울리는 끼니</label><div class="ck">${'bld'.split('').map(s=>`<label><input type="checkbox" class="mc" value="${s}"${m.includes(s)?' checked':''}>${MN[s]}</label>`).join('')}</div></div><button class="pri" data-a="rsave" data-id="${esc(r&&r.id||'')}">저장</button>`);
+  setTimeout(()=>{const e=$('#en');e&&e.focus()},30);
+}
+function act(a,d,el){
+  switch(a){
+    case 'tab':tab=d.v;q='';rf='all';render();break;
+    case 'view':view=d.v;cur=view==='month'?cur:cl(cur);render();break;
+    case 'nav':cur=cl(add(cur,(view==='week'?7:1)*+d.n));render();break;
+    case 'go':view='day';cur=d.d;render();break;
+    case 'dfill':snap('빈칸을 채웠어요');fill([d.d]);save();render();break;
+    case 'dclr':snap('하루 식단을 비웠어요');delete S.plan[d.d];save();render();break;
+    case 'sfill':snap('빈칸을 채웠어요');fill(scope());save();render();break;
+    case 'sclr':snap('식단을 비웠어요');scope().forEach(x=>delete S.plan[x]);save();render();break;
+    case 'clr':st(d.d,d.s,null);save();render();break;
+    case 'swap':{const used=new Set(Object.values(S.plan[d.d]||{}).map(v=>v.n));const r=rand(d.s,used);if(r){st(d.d,d.s,{n:r.n,r:r.id});save();render()}break}
+    case 'pick':openPick(d.d,d.s);break;
+    case 'use':{const r=all().find(x=>x.id===d.id);if(r&&P){st(P.d,P.s,{n:r.n,r:r.id});save();closeM();render()}break}
+    case 'usefree':{const v=$('#free').value.trim();if(v&&P){st(P.d,P.s,{n:v,r:null});save();closeM();render()}break}
+    case 'rf':rf=d.v;if(P){$('#mc').querySelector('.chips').outerHTML=chips();$('#pl').innerHTML=pickList()}else render();break;
+    case 'heart':{const i=S.saved.indexOf(d.id);i<0?S.saved.push(d.id):S.saved.splice(i,1);save();renderRec();break}
+    case 'radd':openEdit(null);break;
+    case 'redit':openEdit(S.mine.find(x=>x.id===d.id));break;
+    case 'rcopy':{const r=BASE.find(x=>x.id===d.id);openEdit({n:r.n+' (내 버전)',i:r.i,memo:'',m:r.m});break}
+    case 'rdel':snap('레시피를 삭제했어요');S.mine=S.mine.filter(x=>x.id!==d.id);S.saved=S.saved.filter(x=>x!==d.id);save();renderRec();break;
+    case 'rsave':{const n=$('#en').value.trim();if(!n){toast('이름을 입력해 주세요');break}
+      const m=[...document.querySelectorAll('.mc:checked')].map(c=>c.value).join('')||'bld';
+      const o={n,i:$('#ei').value.trim(),memo:$('#em').value.trim(),m};
+      if(d.id){Object.assign(S.mine.find(x=>x.id===d.id),o)}else S.mine.unshift({id:'u'+Date.now(),...o});
+      save();closeM();tab='rec';render();break}
+    case 'hdel':snap('기록을 삭제했어요');delete S.arc[d.d];save();render();break;
+    case 'undo':if(undo){S=JSON.parse(undo);undo=null;save();$('#t').className='';render()}break;
+    case 'arch':{const ds=Object.keys(S.plan);if(!ds.length){toast('저장할 식단이 아직 없어요');break}snap('식단 '+ds.length+'일치를 지난 식단에 저장했어요');ds.forEach(x=>{S.arc[x]=JSON.parse(JSON.stringify(S.plan[x]))});save();tab='hist';render();break}
+    case 'close':closeM();break;
+    case 'backup':openM('백업과 복원',`<p class="mu">식단과 레시피는 이 기기의 브라우저에만 저장돼요. 기기를 바꿀 땐 아래 내용을 복사해 두었다가 새 기기에서 붙여넣고 불러오세요.</p><textarea id="bk" style="min-height:140px">${esc(JSON.stringify(S))}</textarea><div class="bar" style="margin-top:10px"><button class="ib" data-a="bcopy">복사</button><button class="pri" data-a="bload">불러오기</button></div>`);break;
+    case 'bcopy':{const t=$('#bk');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'복사했어요':'선택된 내용을 직접 복사해 주세요');break}
+    case 'bload':{try{const o=JSON.parse($('#bk').value);if(!o||typeof o.plan!=='object'||typeof o.arc!=='object'||!Array.isArray(o.mine))throw 0;snap('백업을 불러왔어요');S={plan:o.plan,arc:o.arc,mine:o.mine,saved:Array.isArray(o.saved)?o.saved:[]};save();closeM();render()}catch(e){toast('형식이 맞지 않아요. 복사한 내용을 그대로 붙여넣어 주세요')}break}
+  }
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='m'){closeM();return}
+  const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset,b);
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;$('#rl').innerHTML=recCards()}
+  if(e.target.id==='pq'){q=e.target.value;$('#pl').innerHTML=pickList()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#m').className!=='on')render()});
+render();
+</script>
+</body>
+</html>
